@@ -46,6 +46,11 @@ jobs:
             Aurora-Natural-Visuals-2.0/textures/blocks \
             --out Aurora-Natural-Visuals-2.0/build/nss-report.md
 
+      - name: Normalise underwater fog and caustics
+        # Applied to the CI checkout only, before packaging: one water visibility
+        # profile and one caustics block across all 79 fogs and 10 water files.
+        run: python Aurora-Natural-Visuals-2.0/tools/normalize_water.py --apply --verbose
+
       - name: Build and verify the .mcpack
         run: python Aurora-Natural-Visuals-2.0/tools/build_mcpack.py --verify
 

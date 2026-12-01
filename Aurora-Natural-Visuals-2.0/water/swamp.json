@@ -5,9 +5,9 @@
       "identifier": "aurora:swamp_water"
     },
     "particle_concentrations": {
-      "cdom": 0.45,
-      "chlorophyll": 0.22,
-      "suspended_sediment": 0.32
+      "cdom": 0.35,
+      "chlorophyll": 0.18,
+      "suspended_sediment": 0.26
     },
     "waves": {
       "enabled": true,
@@ -25,11 +25,11 @@
     },
     "caustics": {
       "enabled": true,
-      "frame_length": 0.095,
+      "frame_length": 0.1,
       "power": 1,
-      "scale": 0.42,
+      "scale": 0.5,
       "texture": "textures/misc/aurora_caustics"
     },
-    "biome_water_color_contribution": 0.58
+    "biome_water_color_contribution": 0.5
   }
 }

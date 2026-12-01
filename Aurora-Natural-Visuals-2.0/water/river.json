@@ -5,9 +5,9 @@
       "identifier": "aurora:river_water"
     },
     "particle_concentrations": {
-      "cdom": 0.12,
-      "chlorophyll": 0.05,
-      "suspended_sediment": 0.08
+      "cdom": 0.08,
+      "chlorophyll": 0.04,
+      "suspended_sediment": 0.05
     },
     "waves": {
       "enabled": true,
@@ -25,11 +25,11 @@
     },
     "caustics": {
       "enabled": true,
-      "frame_length": 0.068,
+      "frame_length": 0.1,
       "power": 1,
-      "scale": 0.55,
+      "scale": 0.5,
       "texture": "textures/misc/aurora_caustics"
     },
-    "biome_water_color_contribution": 0.48
+    "biome_water_color_contribution": 0.32
   }
 }

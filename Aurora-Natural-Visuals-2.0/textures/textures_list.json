@@ -19,7 +19,6 @@
   "textures/blocks/sulfur_spike_up_tip",
   "textures/blocks/sulfur_spike_up_tip_merge",
   "textures/items/bucket_sulfur_cube",
-  "textures/environment/clouds",
   "textures/environment/sun",
   "textures/environment/moon_phases",
   "textures/misc/aurora_caustics",
@@ -46,11 +45,5 @@
   "textures/blocks/aurora_mangrove_leaves_opaque",
   "textures/blocks/aurora_pale_oak_leaves",
   "textures/blocks/aurora_pale_oak_leaves_opaque",
-  "textures/blocks/aurora_tallgrass",
-  "textures/environment/overworld_cubemap/cubemap_0",
-  "textures/environment/overworld_cubemap/cubemap_1",
-  "textures/environment/overworld_cubemap/cubemap_2",
-  "textures/environment/overworld_cubemap/cubemap_3",
-  "textures/environment/overworld_cubemap/cubemap_4",
-  "textures/environment/overworld_cubemap/cubemap_5"
+  "textures/blocks/aurora_tallgrass"
 ]

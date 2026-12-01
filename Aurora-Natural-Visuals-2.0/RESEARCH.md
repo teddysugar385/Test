@@ -358,3 +358,102 @@ Added five presets and wired all 89 biomes across nine:
 * **God-rays** remain a video-settings feature inside volumetric fog; setting
   Volumetric Fog to Off or Low deletes them regardless of pack.
 * **Uniform-array MERS** in ~75 texture sets (bug 3 in §4) still unverified on device.
+
+
+---
+
+## 10. Caustics, and why underwater was unreadable (2.1.5)
+
+### 10.1 The caustics flash was a schema rule, not a shader bug
+
+Minecraft documents `caustics` as **non-blendable**: every water settings file in a pack must
+agree on it, because the renderer interpolates between biomes and has no sensible midpoint
+between two different caustic patterns. This pack shipped six:
+
+| file | frame_length | scale | power | enabled |
+| --- | --- | --- | --- | --- |
+| `water/water.json` | 0.075 | 0.42 | 1 | true |
+| `water/ocean.json` | 0.072 | 0.45 | 1 | true |
+| `water/river.json` | 0.068 | 0.55 | 1 | true |
+| `water/cold.json` | 0.075 | 0.52 | 1 | true |
+| `water/tropical.json` | 0.065 | 0.48 | 1 | true |
+| `water/swamp.json` | 0.095 | 0.42 | 1 | true |
+| `subpacks/iphone_60fps_lock/water/water.json` | 0.075 | 0.55 | 1 | **false** |
+| `subpacks/aurora_cinematic/water/water.json` | 0.075 | 0.55 | **2** | true |
+| `subpacks/aurora_ultra/water/water.json` | 0.075 | 0.55 | **3** | true |
+
+The last row of the phone tier is the reported bug. Subpacks override by file *name*, and that
+subpack only ships `water/water.json` — so on the iPhone tier `aurora:default_water` had
+caustics **off** while `aurora:ocean_water`, `aura:river_water` and the rest still had them
+**on**. Walking from a beach (ocean water) onto plains (default water) crossed that boundary
+and the caustics vanished; walking back brought them back. Combined with six different
+`frame_length`/`scale` values, every biome transition also re-armed the animation.
+
+Now one block, byte-identical, in all 10 files:
+
+```json
+"caustics": {
+  "enabled": true,
+  "frame_length": 0.1,
+  "power": 1,
+  "scale": 0.5,
+  "texture": "textures/misc/aurora_caustics"
+}
+```
+
+`frame_length` 0.1 over 16 frames gives a 1.6 s loop. The previous 0.065-0.075 was a 1.0-1.2 s
+loop, fast enough to read as strobing. `power` had to collapse to a single value; the ultra
+tier loses its `power: 3` contrast as the price of the non-blendable rule.
+
+**Caustics responsive to shadow casters is not expressible.** No Vibrant Visuals schema
+exposes sky-light occlusion, block shadows or entity shadows to the water shimmer pass. What
+the pack *can* do — and now does — is keep the caustics identical everywhere so they never
+drop out, and let them be lit by whatever light reaches the water. Entity shadows will never
+affect them from a data-only pack; that is engine behaviour.
+
+### 10.2 Underwater: the fog distance was never the problem
+
+Every one of the 79 `fogs/*.json` files carries its own `distance.water` *and* its own
+`volumetric` water medium, and they had drifted. `fog_end` ranged 60-96 blocks, which looks
+generous — but the volumetric medium is what fills the view before that: density 0.018-0.020
+with a scattering coefficient around 0.05 turns the water volume into a milky wall within a
+few blocks. Raising `fog_end` alone would have changed nothing, which is why the earlier
+attempt did not help.
+
+`tools/normalize_water.py` applies one profile to every fog file:
+
+| key | before (range) | after |
+| --- | --- | --- |
+| `distance.water.fog_start` | 0 | 0 |
+| `distance.water.fog_end` | 60-96 | 128 |
+| `distance.water.transition_fog.init_fog` | mismatched | matches target |
+| `density.water.max_density` | 0.018-0.024 | 0.006 |
+| `media_coefficients.water.scattering` | ~[0.02, 0.045, 0.07] | [0.006, 0.014, 0.024] |
+| `media_coefficients.water.absorption` | ~[0.085, 0.028, 0.014] | [0.055, 0.014, 0.008] |
+| `henyey_greenstein_g.water` | 0.55-0.6 | 0.45 |
+| `density.air.max_density` | 0.025-0.05 | capped at 0.015 |
+
+The air cap is the other half of the fix: at 0.03-0.05 the ice-spikes screenshot was a
+white-out at ground level, which is volumetric fog rather than actual fog.
+
+Water turbidity dropped too (`cdom` 0.14 → 0.05, `chlorophyll` 0.05 → 0.03, sediment 0.06 →
+0.03) and `biome_water_color_contribution` from 0.45-0.58 to 0.30-0.32, so more of the colour
+comes from the scattering medium and less from a flat biome tint.
+
+### 10.3 Why a script and a build-time step
+
+The transform has to touch 79 fog files and 10 water files, identically. Hand-editing them is
+where the divergence came from in the first place. `normalize_water.py` is idempotent, has
+`--check` (lists files that differ, exits 1) and `--apply`, and the CI workflow runs `--apply`
+on its own checkout before packaging, so the shipped `.mcpack` is always normalised while the
+source keeps its authored per-biome colours. Running it locally is safe and repeatable.
+
+### 10.4 Dead assets removed in the same pass
+
+- `water_still`, `water_still_grey`, `water_flow`, `water_flow_grey` texture sets referenced
+  `_mers` files the pack does not ship. A texture set missing a declared layer is logged as
+  `CONTENT_ERROR` and dropped, so those four did nothing except produce errors.
+- `textures_list.json` still listed `textures/environment/clouds` and the six
+  `overworld_cubemap/cubemap_*` faces that 2.1.4 deleted. Seven dead entries removed — a
+  declared-but-missing texture is the usual cause of "pack logs errors and something renders
+  as a checkerboard".

@@ -24,12 +24,12 @@
       "speed_scaling": 1.04
     },
     "caustics": {
-      "enabled": false,
-      "frame_length": 0.075,
+      "enabled": true,
+      "frame_length": 0.1,
       "power": 1,
-      "scale": 0.55,
+      "scale": 0.5,
       "texture": "textures/misc/aurora_caustics"
     },
-    "biome_water_color_contribution": 0.35
+    "biome_water_color_contribution": 0.3
   }
 }

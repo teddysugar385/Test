@@ -1,5 +1,32 @@
-AURORA NATURAL VISUALS 2.1.4
+AURORA NATURAL VISUALS 2.1.5
 Official Vibrant Visuals resource pack for Bedrock 1.26.50+ / 26.x.
+
+WHAT IS NEW IN 2.1.5 (stable caustics and clear water - see RESEARCH.md section 10)
+- THE CAUSTICS FLICKERED because the setting is non-blendable and the pack disagreed with
+  itself. Six root water files carried six different caustics configurations (frame_length
+  0.065-0.095, scale 0.42-0.55, power 1-3), and the iPhone tier switched caustics OFF while
+  every biome water file had them ON. On the phone tier, crossing a biome boundary toggled
+  caustics off and on mid-frame - the "appears, then vanishes in a flash" you saw. All 10
+  water files now carry one identical block (frame_length 0.1 for a 1.6 s loop, scale 0.5,
+  power 1). They are permanent, and a boundary can no longer re-arm them.
+- What a pack cannot do: gate caustics on whether a block or mob is blocking the sun. No
+  Vibrant Visuals schema exposes light occlusion to water shimmer. They do dim with the
+  light that actually reaches the water, because that is what lights them; entity shadows
+  do not touch them.
+- UNDERWATER YOU COULD NOT SEE because of the volumetric medium, not the fog distance.
+  fog_end was 60-96 blocks, but water density 0.018-0.020 with scattering 0.05 filled the
+  volume within a few blocks regardless. tools/normalize_water.py now puts one profile over
+  all 79 fog files: fog_end 128, density 0.006, scattering [0.006, 0.014, 0.024],
+  absorption [0.055, 0.014, 0.008], HG 0.45 - and caps air density at 0.015, which is what
+  turned the ice-spikes view into a white-out. CI applies it before packaging.
+- Water turbidity cut to cdom 0.05 / chlorophyll 0.03 / sediment 0.03, and
+  biome_water_color_contribution lowered from 0.45-0.58 to 0.30-0.32, so the ocean reads as
+  lit water instead of a flat navy tint. Swamp keeps its murk on purpose.
+- Four dangling water texture sets (water_still, water_still_grey, water_flow,
+  water_flow_grey) pointed at _mers images the pack never shipped - one CONTENT_ERROR each.
+  Deleted.
+- textures_list.json still declared clouds.png and the six cubemap faces that 2.1.4 removed.
+  Seven dead entries deleted.
 
 WHAT IS NEW IN 2.1.4 (daylight, water and per-biome pass - see RESEARCH.md section 9)
 - THE NIGHT SKY IS GONE FROM THE DAY. The pack shipped six aurora-borealis cubemap faces

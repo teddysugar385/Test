@@ -5,9 +5,9 @@
       "identifier": "aurora:ocean_water"
     },
     "particle_concentrations": {
-      "cdom": 0.025,
-      "chlorophyll": 0.022,
-      "suspended_sediment": 0.018
+      "cdom": 0.02,
+      "chlorophyll": 0.018,
+      "suspended_sediment": 0.012
     },
     "waves": {
       "enabled": true,
@@ -25,11 +25,11 @@
     },
     "caustics": {
       "enabled": true,
-      "frame_length": 0.072,
+      "frame_length": 0.1,
       "power": 1,
-      "scale": 0.45,
+      "scale": 0.5,
       "texture": "textures/misc/aurora_caustics"
     },
-    "biome_water_color_contribution": 0.45
+    "biome_water_color_contribution": 0.3
   }
 }

@@ -5,9 +5,9 @@
       "identifier": "aurora:cold_water"
     },
     "particle_concentrations": {
-      "cdom": 0.045,
+      "cdom": 0.04,
       "chlorophyll": 0.02,
-      "suspended_sediment": 0.025
+      "suspended_sediment": 0.02
     },
     "waves": {
       "enabled": true,
@@ -25,11 +25,11 @@
     },
     "caustics": {
       "enabled": true,
-      "frame_length": 0.075,
+      "frame_length": 0.1,
       "power": 1,
-      "scale": 0.52,
+      "scale": 0.5,
       "texture": "textures/misc/aurora_caustics"
     },
-    "biome_water_color_contribution": 0.5
+    "biome_water_color_contribution": 0.3
   }
 }
