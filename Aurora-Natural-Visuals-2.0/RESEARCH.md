@@ -457,3 +457,85 @@ source keeps its authored per-biome colours. Running it locally is safe and repe
   `overworld_cubemap/cubemap_*` faces that 2.1.4 deleted. Seven dead entries removed — a
   declared-but-missing texture is the usual cause of "pack logs errors and something renders
   as a checkerboard".
+
+
+---
+
+## 10. Water and caustics, 2.1.6
+
+### The blue wall
+
+Underwater visibility in Vibrant Visuals is the product of three separate numbers, and
+the pack had all three set the wrong way:
+
+| Layer | Was | Now | Effect |
+| --- | --- | --- | --- |
+| `volumetric.density.water.max_density` | 0.02 – **0.10** | 0.007 – 0.02 | how much medium there is per unit distance |
+| `volumetric.media_coefficients.water.absorption` (R) | 0.10 – **0.175** | 0.028 – 0.045 | how fast the medium eats light |
+| `distance.water.fog_end` | **30 – 60** | 72 – 140 blocks | where the distance fog closes |
+
+The old combination is easy to check: absorption 0.175/m with density 0.06 over ten
+blocks is `e^(-0.175 × 0.06 × 10)`, and the visible result on device was a flat blue
+field at arm's length. The swamp was worse — absorption `[0.15, 0.095, 0.115]` with
+density 0.10.
+
+**Prizma does the opposite and is the correct reference here.** All four of its fog
+profiles set the water medium to zero — `"water": { "max_density": 0.00 }` with
+`scattering [0,0,0]`, `absorption [0,0,0]` — and get underwater clarity purely from
+`distance.water`, which they set to `fog_end: 160` with `render_distance_type: "fixed"`.
+ImmersiveVFX's `fog_profiles.json` does the same thing from the other direction: one
+global water block, `start: 2.0, end: 64.0, relative: false`, and per-biome
+`water_color` only. Neither author lets the volumetric medium do the work.
+
+Aurora keeps a small medium (0.007–0.02) rather than zero, because a completely clear
+volume loses the sense of being submerged, but the numbers are now close enough to
+Prizma's that the seabed reads at 20+ blocks.
+
+### Why the caustics blinked
+
+`textures/misc/aurora_caustics.png` is **64×1024** — sixteen 64×64 frames stacked
+vertically, which satisfies the documented layout (`frames = height / width`). The
+image itself is a Voronoi cell pattern drawn with **1–2 pixel bright lines on black**.
+
+`caustics.scale` multiplies the tiling of that sheet across the surface. At the shipped
+`scale: 0.5` with `power: 1`, each caustic line projected at half a pixel wide at
+typical viewing distance. A sub-pixel bright line is precisely what a temporal
+upscaler refuses to resolve: TAAU jitters the sample position and blends across frames,
+so the line lands on a pixel on one frame and between pixels on the next. On a phone
+that reads as the caustics flashing on and then vanishing.
+
+The fix is to make the pattern **coarser and brighter than the sampling grid**:
+
+```json
+"caustics": { "enabled": true, "frame_length": 0.12, "power": 3,
+              "scale": 0.42, "texture": "textures/misc/aurora_caustics" }
+```
+
+`scale` under 1.0 spreads the sheet, `power: 3` thickens the bright bands so they
+survive minification, and `frame_length 0.12` slows the animation so each frame is
+integrated more times before it changes. Prizma's working values are in the same
+region — `scale: 0.37, power: 2, frame_length: 0.066` — which is decent evidence that
+the shape of the fix is right rather than invented.
+
+### What a pack cannot do here
+
+The request was for caustics that are *blocked* by blocks and mobs between the sun and
+the water. Caustics in Vibrant Visuals are a projected surface pattern, not a
+shadow-mapped light: `minecraft:water_settings.caustics` exposes `enabled`,
+`frame_length`, `power`, `scale` and `texture`, and nothing else. Occlusion by geometry
+is engine-side. No combination of JSON keys, texture sets or schemas reaches it —
+short of the pack emitting real point lights, which Microsoft documents as the single
+most expensive light class and which would cost far more frames than the effect is
+worth on an iPhone. Documented here rather than silently attempted.
+
+### New guard rails
+
+`tools/validate_pack.py` now fails a pack that would reintroduce either symptom:
+
+* `water.fog_end < 32` with `render_distance_type: "fixed"` → **error** (opaque volume)
+* `water.fog_start >= water.fog_end` → **error**
+* water `transition_fog.max_seconds > 20` → **warning** (fade-from-opaque)
+* water `transition_fog.min_percent < 0.5` → **warning** (dive starts too dense)
+* `volumetric.density.water.max_density > 0.05` → **warning**
+* `caustics.scale > 1.5` while enabled → **warning** (thin lines alias under TAAU)
+* `caustics.power < 2` while enabled → **note** (faint pattern will not survive)

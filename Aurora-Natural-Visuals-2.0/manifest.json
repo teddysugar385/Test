@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Aurora Natural Visuals 2.1.5",
+    "name": "Aurora Natural Visuals 2.1.6",
     "description": "Neural-Guided PBR \u00b7 Toksvig TAAU Anti-Shimmer \u00b7 Stable Caustics \u00b7 Clear Water \u00b7 Per-Biome Lighting \u00b7 iPhone 13 Pro Max 60FPS Thermal-Lock",
     "uuid": "37d85063-6a17-4799-9ce2-1d8452f6f5d7",
     "version": [
       2,
       1,
-      5
+      6
     ],
     "min_engine_version": [
       1,
@@ -18,12 +18,12 @@
   "modules": [
     {
       "type": "resources",
-      "description": "Aurora Natural Visuals 2.1.5 Resources",
+      "description": "Aurora Natural Visuals 2.1.6 Resources",
       "uuid": "75b6cfdc-29e3-4e23-8f7d-82dc4b5b881b",
       "version": [
         2,
         1,
-        5
+        6
       ]
     }
   ],
@@ -53,7 +53,7 @@
     },
     {
       "type": "label",
-      "text": "\u00a77New in 2.1.4: clear daytime sky, working sun, readable underwater, per-biome lighting.\u00a7f"
+      "text": "\u00a77New in 2.1.6: caustics readable and steady, water clear to 128 blocks, no blue wall.\u00a7f"
     }
   ],
   "subpacks": [

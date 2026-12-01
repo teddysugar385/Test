@@ -123,3 +123,31 @@ TOOLS (Python 3.8+; numpy and Pillow only for the texture pipeline)
 
 On iPhone there is no terminal: push the repo and let GitHub Actions build the .mcpack
 for you, then download it from the run's Artifacts.
+
+
+WHAT CHANGED IN 2.1.6 - WATER AND CAUSTICS
+- Caustics no longer blink. The sheet is 64x1024 with 1-2 px bright lines; at scale
+  0.5 those lines were thinner than a screen pixel and the temporal upscaler averaged
+  them to nothing on alternate frames. Scale is now 0.42 with power 3 and a slower
+  0.12 s frame, so the pattern is large, bright and holds still.
+- The blue wall is gone. Underwater absorption was up to 0.175/m in red, which at ten
+  blocks leaves ~17% light; it is now 0.032-0.045/m, and volumetric water density fell
+  from 0.02-0.1 to 0.007-0.02. You can read the seabed.
+- Water fog now starts at 4-10 blocks instead of 0 and reaches 72-140 blocks instead of
+  30-60, so a dive no longer begins fully opaque.
+- Water transition shortened from 30 s / 25% to 12 s / 60%, which removes the
+  fade-from-solid that read as the shader switching itself on and off.
+
+CAUSTICS AND SUNLIGHT
+Caustics in Vibrant Visuals are a projected water-surface pattern, not a shadow-mapped
+light. Whether they are occluded by blocks or mobs between the surface and the seabed is
+decided by the engine, and no JSON key exposes it. What a pack can control is the
+pattern's size, power and animation rate - which is what changed here.
+
+RECOMMENDED VIDEO SETTINGS ON IPHONE 13 PRO MAX (60 FPS LOCK)
+1. Subpack: "iPhone 13 Pro Max - Locked 60 FPS"
+2. Graphics Mode: Vibrant Visuals | Render Distance: 8-10 chunks
+3. Reflections: Medium | Shadows: Low/Medium
+4. Volumetric Fog: Medium if you want god-rays (Low/Off removes them entirely)
+5. Upscaling: TAAU at 66-75% resolution
+6. Block Light Quality: Standard unless the scene is dark

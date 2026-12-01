@@ -606,6 +606,85 @@ class Validator(object):
                 if field == "octaves" and float(value) != int(value):
                     self.report.error(rel, "waves.octaves must be an integer")
 
+    def check_water_clarity(self):
+        """The two failure modes seen on device: a blue wall and vanishing caustics.
+
+        1. A short `water.fog_end` (or the volumetric water medium being dense)
+           turns the volume opaque within a few blocks, so the player sees a flat
+           colour rather than the seabed. 32 blocks is the floor for legibility.
+        2. `caustics.scale` multiplies the tiling of the caustic sheet. The higher
+           it goes the finer the pattern, and a fine pattern of thin bright lines
+           is exactly what a temporal upscaler averages away, which reads on
+           screen as caustics that flash once and disappear.
+        """
+        MIN_WATER_FOG_END = 32.0
+        COARSE_CAUSTICS_SCALE = 1.5
+
+        for rel in self.files:
+            if self.kind_of(rel) != "fog":
+                continue
+            data = self.load(rel)
+            if not isinstance(data, dict):
+                continue
+            body = data.get("minecraft:fog_settings") or {}
+            water = (body.get("distance") or {}).get("water")
+            if isinstance(water, dict):
+                end = water.get("fog_end")
+                start = water.get("fog_start")
+                if is_number(end) and water.get("render_distance_type") == "fixed":
+                    if float(end) < MIN_WATER_FOG_END:
+                        self.report.error(
+                            rel, "water fog_end %.1f is under %.0f blocks: the volume "
+                                 "goes opaque at arm's length" % (float(end), MIN_WATER_FOG_END))
+                if is_number(start) and is_number(end) and float(start) >= float(end):
+                    self.report.error(rel, "water fog_start %.1f is not below fog_end %.1f"
+                                      % (float(start), float(end)))
+                transition = water.get("transition_fog")
+                if isinstance(transition, dict):
+                    slowest = transition.get("max_seconds")
+                    lowest = transition.get("min_percent")
+                    if is_number(slowest) and float(slowest) > 20:
+                        self.report.warn(
+                            rel, "water transition max_seconds %.0f is long enough that "
+                                 "entering water reads as a fade from opaque"
+                                 % float(slowest))
+                    if is_number(lowest) and float(lowest) < 0.5:
+                        self.report.warn(
+                            rel, "water transition starts at %.2f of target, so a dive "
+                                 "begins far denser than the biome's own water"
+                                 % float(lowest))
+
+            density = ((body.get("volumetric") or {}).get("density") or {}).get("water")
+            if isinstance(density, dict):
+                max_density = density.get("max_density")
+                if is_number(max_density) and float(max_density) > 0.05:
+                    self.report.warn(
+                        rel, "volumetric water max_density %.3f is high; with the media "
+                             "absorption in this file the volume closes within a few "
+                             "blocks" % float(max_density))
+
+        for rel in self.files:
+            if self.kind_of(rel) != "water":
+                continue
+            data = self.load(rel)
+            if not isinstance(data, dict):
+                continue
+            caustics = ((data.get("minecraft:water_settings") or {})
+                        .get("caustics") or {})
+            if not caustics.get("enabled"):
+                continue
+            scale = caustics.get("scale")
+            power = caustics.get("power")
+            if is_number(scale) and float(scale) > COARSE_CAUSTICS_SCALE:
+                self.report.warn(
+                    rel, "caustics scale %.2f tiles the sheet finely; thin bright lines "
+                         "alias away under TAAU and the caustics appear to blink"
+                         % float(scale))
+            if is_number(power) and float(power) < 2:
+                self.report.note(
+                    rel, "caustics power %.0f is faint; raise it so the pattern survives "
+                         "minification" % float(power))
+
     def check_lighting(self):
         for rel in self.files:
             kind = self.kind_of(rel)
@@ -875,6 +954,7 @@ class Validator(object):
         self.check_texture_sets()
         self.check_caustics()
         self.check_water_ranges()
+        self.check_water_clarity()
         self.check_lighting()
         self.check_keyframes()
         self.check_blendables()

@@ -25,9 +25,9 @@
     },
     "caustics": {
       "enabled": true,
-      "frame_length": 0.1,
-      "power": 1,
-      "scale": 0.5,
+      "frame_length": 0.12,
+      "power": 3,
+      "scale": 0.42,
       "texture": "textures/misc/aurora_caustics"
     },
     "biome_water_color_contribution": 0.3
